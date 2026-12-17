@@ -10,7 +10,7 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 20
     integrations:
-      app_store_connect: CODEMAGIC_ASC   # ← isla magaca hoose
+      app_store_connect: LOLNYOL
     environment:
       vars:
         BUNDLE_ID: "com.lolnyol.app"
@@ -45,7 +45,7 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 90
     integrations:
-      app_store_connect: CODEMAGIC_ASC   # ← ku beddel magaca integration-kaaga (Team settings → Integrations)
+      app_store_connect: LOLNYOL
     environment:
       flutter: stable
       xcode: latest
