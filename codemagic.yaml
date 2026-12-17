@@ -3,6 +3,43 @@
 #  Mac looma baahna: dhammaan iOS settings-ka halkan ayaa lagu saxayaa.
 # ════════════════════════════════════════════════════════════
 workflows:
+  # ① HAL MAR: Bundle ID (com.lolnyol.app) + Push + App Store profile
+  #    — Developer portal looma baahna, API key-ga ayaa sameeya
+  lolnyol-ios-setup:
+    name: LOLNYOL iOS SETUP (hal mar)
+    instance_type: mac_mini_m2
+    max_build_duration: 20
+    integrations:
+      app_store_connect: CODEMAGIC_ASC   # ← isla magaca hoose
+    environment:
+      vars:
+        BUNDLE_ID: "com.lolnyol.app"
+    scripts:
+      - name: Bundle ID + Push Notifications
+        script: |
+          set -e
+          BID=$(app-store-connect bundle-ids list --bundle-id-identifier "$BUNDLE_ID" --strict-match-identifier --json | jq -r '.[0].id // empty')
+          if [ -z "$BID" ]; then
+            echo "➕ Creating bundle id $BUNDLE_ID"
+            BID=$(app-store-connect bundle-ids create "$BUNDLE_ID" --name "LOLNYOL" --platform IOS --json | jq -r '.id')
+          fi
+          echo "✅ Bundle ID resource: $BID"
+          app-store-connect bundle-ids enable-capabilities "$BID" --capability PUSH_NOTIFICATIONS || echo "ℹ️ Push already enabled"
+          echo "BID=$BID" >> $CM_ENV
+
+      - name: App Store provisioning profile
+        script: |
+          set -e
+          CERTS=$(app-store-connect certificates list --json | jq -r '[.[] | select(.attributes.certificateType=="DISTRIBUTION" or .attributes.certificateType=="IOS_DISTRIBUTION") | .id] | join(" ")')
+          if [ -z "$CERTS" ]; then
+            echo "❌ Distribution certificate ma jiro — Codemagic → Settings → Code signing identities → iOS certificates → Generate"
+            exit 1
+          fi
+          echo "🔑 Certificates: $CERTS"
+          app-store-connect profiles create "$BID" --type IOS_APP_STORE --name "LOLNYOL AppStore $(date +%Y%m%d%H%M)" --certificate-ids $CERTS
+          echo "✅ Profile created — hadda Codemagic: Code signing identities → Fetch profiles"
+
+  # ② BUILD + TESTFLIGHT
   lolnyol-ios:
     name: LOLNYOL iOS (App Store)
     instance_type: mac_mini_m2
