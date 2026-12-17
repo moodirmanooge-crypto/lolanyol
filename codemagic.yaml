@@ -1,0 +1,92 @@
+# ════════════════════════════════════════════════════════════
+#  LOLNYOL — Codemagic (iOS → App Store Connect / TestFlight)
+#  Mac looma baahna: dhammaan iOS settings-ka halkan ayaa lagu saxayaa.
+# ════════════════════════════════════════════════════════════
+workflows:
+  lolnyol-ios:
+    name: LOLNYOL iOS (App Store)
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    integrations:
+      app_store_connect: CODEMAGIC_ASC   # ← ku beddel magaca integration-kaaga (Team settings → Integrations)
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.lolnyol.app
+      vars:
+        BUNDLE_ID: "com.lolnyol.app"
+        APP_NAME: "LOLNYOL"
+    scripts:
+      - name: Flutter packages
+        script: |
+          flutter pub get
+
+      - name: iOS project — bundle id · push entitlements · iPhone only · iOS 13
+        script: |
+          cat > ios/Runner/Runner.entitlements <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>aps-environment</key>
+            <string>production</string>
+          </dict>
+          </plist>
+          EOF
+          ruby -e '
+            require "xcodeproj"
+            p = Xcodeproj::Project.open("ios/Runner.xcodeproj")
+            t = p.targets.find { |x| x.name == "Runner" }
+            t.build_configurations.each do |c|
+              c.build_settings["PRODUCT_BUNDLE_IDENTIFIER"] = ENV["BUNDLE_ID"]
+              c.build_settings["CODE_SIGN_ENTITLEMENTS"] = "Runner/Runner.entitlements"
+              c.build_settings["TARGETED_DEVICE_FAMILY"] = "1"
+              c.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "13.0"
+            end
+            p.save
+            puts "✅ Runner target updated"
+          '
+
+      - name: Info.plist — magaca · camera/photos · notifications
+        script: |
+          PLIST=ios/Runner/Info.plist
+          pb() { /usr/libexec/PlistBuddy -c "Add $1 $2 $3" "$PLIST" 2>/dev/null || /usr/libexec/PlistBuddy -c "Set $1 $3" "$PLIST"; }
+          pb :CFBundleDisplayName string "$APP_NAME"
+          pb :CFBundleName string "$APP_NAME"
+          pb :NSPhotoLibraryUsageDescription string "LOLNYOL uses your photos for your profile picture and product images."
+          pb :NSCameraUsageDescription string "LOLNYOL uses the camera to take your profile picture and product photos."
+          pb :ITSAppUsesNonExemptEncryption bool false
+          /usr/libexec/PlistBuddy -c "Delete :UIBackgroundModes" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes:0 string remote-notification" "$PLIST"
+          echo "✅ Info.plist ready"
+
+      - name: CocoaPods
+        script: |
+          cd ios
+          if [ -f Podfile ]; then
+            sed -i '' -E "s/^#? *platform :ios.*/platform :ios, '13.0'/" Podfile
+          fi
+          pod install --repo-update
+
+      - name: Code signing
+        script: |
+          xcode-project use-profiles
+
+      - name: Build IPA
+        script: |
+          flutter build ipa --release \
+            --build-number=$((BUILD_NUMBER + 1)) \
+            --export-options-plist=/Users/builder/export_options.plist
+
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

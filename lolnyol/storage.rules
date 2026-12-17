@@ -1,0 +1,26 @@
+rules_version = '2';
+
+// LOLNYOL — Firebase Storage rules
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Sawirrada alaabta: lolnyol_product_images/{merchantId}/...
+    match /lolnyol_product_images/{merchantId}/{file} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.resource.size < 8 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+    match /lolnyol_merchant_images/{file} {
+      allow read: if true;
+      allow write: if request.auth != null && request.resource.size < 5 * 1024 * 1024;
+    }
+    match /lolnyol_banner_images/{file} {
+      allow read: if true;
+      allow write: if request.auth != null && request.resource.size < 8 * 1024 * 1024;
+    }
+    match /lolnyol_user_images/{uid}/{file} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

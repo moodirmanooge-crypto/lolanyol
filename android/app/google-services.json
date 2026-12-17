@@ -1,0 +1,83 @@
+{
+  "project_info": {
+    "project_number": "993046978374",
+    "firebase_url": "https://barakaat-a9fe1-default-rtdb.firebaseio.com",
+    "project_id": "barakaat-a9fe1",
+    "storage_bucket": "barakaat-a9fe1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:993046978374:android:5211700a59da0dd5ae0f47",
+        "android_client_info": {
+          "package_name": "com.lolnyol.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "993046978374-m2tvt4buhlvelec7hs65v1tffor6ibv6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA8EspWvZJqI4Yq5krdtf9GiLmfI8IN_1E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "993046978374-m2tvt4buhlvelec7hs65v1tffor6ibv6.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "993046978374-sa0poccs35gih64hk9f8t7ovvpokjt9c.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.lolnyolApp"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:993046978374:android:76d96aed895ae4b2ae0f47",
+        "android_client_info": {
+          "package_name": "lolyan.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "993046978374-m2tvt4buhlvelec7hs65v1tffor6ibv6.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA8EspWvZJqI4Yq5krdtf9GiLmfI8IN_1E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "993046978374-m2tvt4buhlvelec7hs65v1tffor6ibv6.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "993046978374-sa0poccs35gih64hk9f8t7ovvpokjt9c.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.lolnyolApp"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
